@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Graphics Mk Pixel's Art — Portfolio</title>
+  <meta name="description" content="Stunning portfolio for a graphics designer — interactive stats, case studies, and contact." />
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --accent1:#ff6b6b; --accent2:#7c5cff; --glass: rgba(255,255,255,0.06);
+      --glass-2: rgba(255,255,255,0.03);
+      --radius:16px; --maxw:1200px; --mono: 'Segoe UI', Roboto, system-ui, -apple-system;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:var(--mono);background:linear-gradient(180deg,#071124 0%, #0f1724 100%);color:#e6eef8;-webkit-font-smoothing:antialiased}
+    .wrap{max-width:var(--maxw);margin:36px auto;padding:28px}
+#grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+}
+
+.tile {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4/3;         /* keeps uniform box ratio */
+  overflow: hidden;
+  border-radius: 8px;
+  background: #eee;          /* fallback color */
+  cursor: pointer;
+}
+
+.tile-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;       /* keeps actual aspect ratio, fits inside */
+  object-position: center;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.tile:hover .overlay {
+  opacity: 1;
+}
+    header{display:flex;align-items:center;justify-content:space-between;gap:18px}
+    .brand{display:flex;gap:14px;align-items:center}
+    .logo{width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,var(--accent1),var(--accent2));display:grid;place-items:center;font-weight:800;color:white;font-size:20px;box-shadow:0 6px 30px rgba(0,0,0,0.5)}
+    .brand h1{margin:0;font-size:20px;letter-spacing:0.6px}
+    nav{display:flex;gap:12px}
+    nav a{color:inherit;text-decoration:none;padding:8px 12px;border-radius:10px;background:transparent;border:1px solid transparent;font-weight:600}
+    nav a:hover{background:var(--glass);border-color:rgba(255,255,255,0.03)}
+
+    .hero{display:grid;grid-template-columns:1fr 420px;gap:24px;margin-top:26px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,0.02),var(--glass-2));padding:22px;border-radius:var(--radius);backdrop-filter: blur(6px);box-shadow:0 8px 30px rgba(2,6,23,0.6)}
+    .intro h2{margin:0;font-size:28px}
+    .intro p{color: #cfd9ea;line-height:1.55}
+    .cta{margin-top:18px;display:flex;gap:12px}
+    .btn{padding:10px 14px;border-radius:12px;font-weight:700;border:none;cursor:pointer}
+    .btn-primary{background:linear-gradient(90deg,var(--accent1),var(--accent2));color:white;box-shadow:0 8px 20px rgba(124,92,255,0.12)}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:#e6eef8}
+
+    .profile{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
+    .avatar{width:160px;height:160px;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,0.6);border:4px solid rgba(255,255,255,0.03)}
+    .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+    .tag{display:inline-block;background:rgba(255,255,255,0.03);padding:6px 10px;border-radius:999px;font-weight:700}
+
+    /* stats */
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+    .stat{padding:14px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent)}
+    .stat h3{margin:0;font-size:18px}
+    .stat p{margin:6px 0 0;color:#b9c7df}
+
+    /* portfolio grid */
+    .section{margin-top:28px}
+    .filters{display:flex;gap:8px;flex-wrap:wrap}
+    .filter{background:#fff;border:1px solid rgba(255,255,255,0.04);padding:8px 10px;border-radius:10px;cursor:pointer}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+    .tile{position:relative;border-radius:12px;overflow:hidden;min-height:200px;background-size:cover;background-position:center;cursor:pointer;transition:transform .28s ease, box-shadow .28s ease}
+    .tile:hover{transform:translateY(-8px);box-shadow:0 20px 40px rgba(2,6,23,0.6)}
+    .tile .overlay{position:absolute;inset:0;background:linear-gradient(180deg,transparent,rgba(2,6,23,0.6));display:flex;flex-direction:column;justify-content:flex-end;padding:14px}
+    .tile h4{margin:0}
+    .meta{font-size:13px;color:#d7e3fb}
+
+    /* case study modal */
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:24px}
+    .modal.active{display:flex}
+    .modal .panel{width:100%;max-width:980px;background:linear-gradient(180deg,#071226 0%, #0b1522 100%);border-radius:16px;padding:20px}
+    .close{float:right;background:transparent;border:0;color:#9fb1df;font-weight:700;font-size:18px}
+
+    footer{margin:36px 0 80px;display:flex;justify-content:space-between;align-items:center}
+
+    /* responsive */
+    @media (max-width:980px){.hero{grid-template-columns:1fr;}.grid{grid-template-columns:repeat(2,1fr)}.profile{flex-direction:row;align-items:center}}
+    @media (max-width:560px){.grid{grid-template-columns:1fr}.brand h1{font-size:16px}.logo{width:52px;height:52px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">MK</div>
+        <div>
+          <h1>Graphics Mk Pixel's Art</h1>
+          <div style="font-size:12px;color:#9fb1df">Craft · Brand · Motion · Product Design</div>
+        </div>
+      </div>
+      <nav>
+        <a href="#work">Work</a>
+        <a href="#stats">Stats</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="card intro">
+          <h2>Hi — I'm <span style="background:linear-gradient(90deg,var(--accent1),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;">Mk Pixel's Art</span>, a Visual Storyteller.</h2>
+          <p>I design brand systems, bold illustrations, and motion-rich product visuals for ambitious companies and creators. My work sits at the intersection of concept and craft — memorable, strategic, and pixel-perfect.</p>
+          <div class="cta">
+            <button class="btn btn-primary" id="hireBtn">Hire me</button>
+            <a class="btn btn-ghost" href="#work">View Work</a>
+          </div>
+
+          <div id="skills" style="margin-top:22px">
+            <h4 style="margin:0 0 8px 0">Skills</h4>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <span class="tag">Branding</span>
+              <span class="tag">Illustration</span>
+              <span class="tag">Motion</span>
+              <span class="tag">Branding</span>
+              <span class="tag">Packaging</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="card profile">
+          <div class="avatar"><img src="assets/images/logo.jpeg" alt="avatar"></div>
+          <div style="text-align:center">
+            <div style="font-weight:800;font-size:18px">MK PixelsArt</div>
+            <div style="font-size:13px;color:#b9c7df">Visual Designer</div>
+            <div style="margin-top:10px"><span class="tag">"Think Different"</span></div>
+          </div>
+
+          <div class="stats" style="width:100%;margin-top:14px">
+            <div class="stat">
+              <h3 id="projectsCount">50</h3>
+              <p>Projects Completed</p>
+            </div>
+            <div class="stat">
+              <h3 id="years">5</h3>
+              <p>Years Experience</p>
+            </div>
+            <div class="stat">
+              <h3 id="clients">251</h3>
+              <p>Happy Clients</p>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section id="work" class="section card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3 style="margin:0">Selected Work</h3>
+          <div style="font-size:13px;color:#b9c7df">Case studies & featured pieces</div>
+        </div>
+
+        <div style="margin-top:12px" class="filters">
+          <button class="filter" data-filter="all">All</button>
+          <button class="filter" data-filter="branding">Branding</button>
+          <button class="filter" data-filter="illustration">Illustration</button>
+          <button class="filter" data-filter="motion">Motion</button>
+        </div>
+
+        <div class="grid" id="grid">
+          <!-- tiles inserted by JS -->
+        </div>
+      </section>
+
+      <section id="stats" class="section card">
+        <h3>Studio Stats</h3>
+        <p style="color:#b9c7df;margin-top:6px">Data-driven design: engagement growth, brand reach, and production speed.</p>
+        <div style="display:grid;grid-template-columns:1fr 320px;gap:18px;margin-top:14px;align-items:start">
+          <div class="card" style="padding:12px">
+            <canvas id="growthChart" height="220"></canvas>
+          </div>
+          <div class="card" style="padding:12px">
+            <h4 style="margin:0 0 10px 0">Quick numbers</h4>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+              <div style="display:flex;justify-content:space-between"><strong>Avg. Time to First Draft</strong><span id="timeDraft">—</span></div>
+              <div style="display:flex;justify-content:space-between"><strong>Revisions (avg)</strong><span id="revs">—</span></div>
+              <div style="display:flex;justify-content:space-between"><strong>Success Rate</strong><span id="success">—</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="about" class="section card">
+        <h3>About Me</h3>
+        <p style="color:#cfd9ea">I blend strategy and craft to build visual systems that perform. I’ve designed identities for startups and motion sequences for product launches. When not designing, you’ll find me experimenting with generative texture systems and vintage typefaces.</p>
+      </section>
+
+      <section id="contact" class="section card">
+        <h3>Contact</h3>
+        <p style="color:#b9c7df">Want to collaborate? Send a quick message.</p>
+        <form id="contactForm" style="display:grid;gap:8px;margin-top:12px">
+          <input placeholder="Your name" name="name" style="padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit">
+          <input placeholder="Email" name="email" style="padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit">
+          <textarea placeholder="Tell me about the project" name="msg" rows="4" style="padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit"></textarea>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-primary" type="submit">Send</button>
+            <button class="btn btn-ghost" type="button" id="downloadResume">Download Resume</button>
+          </div>
+        </form>
+      </section>
+
+    </main>
+
+    <footer>
+      <div style="font-size:13px;color:#9fb1df">© Mk Pixel's Art • Built with ❤️</div>
+      <div style="font-size:13px;color:#9fb1df">Follow — Dribbble / Behance / Instagram</div>
+    </footer>
+  </div>
+
+  <!-- Modal for case study -->
+  <div id="modal" class="modal" role="dialog" aria-hidden="true">
+    <div class="panel">
+      <button class="close" id="closeModal">✕</button>
+      <div id="caseContent"></div>
+    </div>
+  </div>
+
+  <script>
+    // sample data
+    const portfolio = [
+      {id:1,title:'-',category:'branding',img:'assets/images/1.png',desc:''},
+      {id:2,title:'',category:'illustration',img:'assets/images/1-2 (6).png',desc:''},
+      {id:3,title:'',category:'motion',img:'assets/images/1-2 (2).png',desc:''},
+      {id:4,title:'',category:'branding',img:'assets/images/1-2 (3).png',desc:''},
+      {id:5,title:'',category:'illustration',img:'assets/images/1-2 (4).png',desc:''},
+      {id:6,title:'',category:'branding',img:'assets/images/1-2 (5).png',desc:''},
+      {id:7,title:'',category:'branding',img:'assets/images/1-2 (7).png',desc:''},
+      {id:8,title:'',category:'branding',img:'assets/images/1-2 (8).png',desc:''},
+      {id:9,title:'',category:'branding',img:'assets/images/1-2 (9).png',desc:''},
+      {id:10,title:'',category:'branding',img:'assets/images/1@2x.jpg',desc:''},
+      {id:11,title:'',category:'branding',img:'assets/images/2@2x.jpg',desc:''},
+      {id:12,title:'',category:'branding',img:'assets/images/3@2x.jpg',desc:''},
+      {id:13,title:'',category:'branding',img:'assets/images/Artboard 1.jpg',desc:''},
+      {id:14,title:'',category:'branding',img:'assets/images/Artboard 1.png',desc:''},
+      {id:15,title:'',category:'branding',img:'assets/images/Artboard 4.jpg',desc:''},
+      {id:16,title:'',category:'branding',img:'assets/images/Chandrika 30@2x.jpg',desc:''},
+      {id:17,title:'',category:'branding',img:'assets/images/EcoNeemX.jpg',desc:''},
+      {id:18,title:'',category:'branding',img:'assets/images/Mr.Perfect2.jpg',desc:''},
+      {id:19,title:'',category:'branding',img:'assets/images/Root+-V-17.jpg',desc:''},
+      {id:20,title:'',category:'branding',img:'assets/images/VironiX V - 17.jpg',desc:''},
+      {id:21,title:'',category:'branding',img:'assets/images/SPREDOSIL 100 Ml.jpg',desc:''},
+    ];
+
+   const grid = document.getElementById('grid');
+
+function renderTiles(items) {
+  grid.innerHTML = items.map(it => `
+    <div class="tile" data-id="${it.id}" data-cat="${it.category}">
+      <img src="${it.img}" alt="${it.title}" class="tile-img" />
+      <div class="overlay">
+        <h4>${it.title}</h4>
+        <div class="meta">${it.category} · Click to view</div>
+      </div>
+    </div>
+  `).join('');
+
+  // add click handlers
+  document.querySelectorAll('.tile').forEach(t =>
+    t.addEventListener('click', openCase)
+  );
+}
+
+renderTiles(portfolio);
+    // filters
+    document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',e=>{
+      const f = e.currentTarget.dataset.filter;
+      document.querySelectorAll('.filter').forEach(x=>x.style.opacity = x===e.currentTarget?1:0.6);
+      if(f==='all') renderTiles(portfolio); else renderTiles(portfolio.filter(p=>p.category===f));
+    }));
+
+    // modal
+    const modal = document.getElementById('modal');
+    const caseContent = document.getElementById('caseContent');
+    function openCase(e){
+      const id = +e.currentTarget.dataset.id;
+      const it = portfolio.find(p=>p.id===id);
+      caseContent.innerHTML = `
+        <h2 style="margin-top:0">${it.title}</h2>
+        <p style="color:#cfd9ea">${it.desc}</p>
+        <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <img style="width:100%;border-radius:10px;max-height:320px;object-fit:cover" src="${it.img}" />
+          <div style="font-size:14px;color:#b9c7df">Case study highlights:<ul><li>Problem framing & research</li><li>Concept sketches & direction</li><li>Final deliverables: identity, mockups, motion</li></ul></div>
+        </div>
+      `;
+      modal.classList.add('active');
+      modal.setAttribute('aria-hidden','false');
+    }
+    document.getElementById('closeModal').addEventListener('click',()=>{modal.classList.remove('active');modal.setAttribute('aria-hidden','true')});
+    modal.addEventListener('click',e=>{ if(e.target===modal) {modal.classList.remove('active');modal.setAttribute('aria-hidden','true')} });
+
+    // stats numbers
+    document.getElementById('projectsCount').innerText = portfolio.length;
+    document.getElementById('years').innerText = 8;
+    document.getElementById('clients').innerText = 251;
+    document.getElementById('timeDraft').innerText = '3–5 days';
+    document.getElementById('revs').innerText = '2';
+    document.getElementById('success').innerText = '96%';
+
+    // chart
+    const ctx = document.getElementById('growthChart').getContext('2d');
+    const growthChart = new Chart(ctx,{
+      type:'line',data:{
+        labels:['Jan','Mar','May','Jul','Sep','Nov'],
+        datasets:[{label:'Brand Reach (k)',data:[12,24,18,34,45,56],fill:true,tension:0.4,backgroundColor:gradientFill(),borderColor:'#7c5cff',pointRadius:4}]
+      },options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}
+    });
+    function gradientFill(){
+      const g = ctx.createLinearGradient(0,0,0,220);
+      g.addColorStop(0,'rgba(124,92,255,0.28)');
+      g.addColorStop(1,'rgba(255,107,107,0.03)');
+      return g;
+    }
+
+    // simple contact handler
+    document.getElementById('contactForm').addEventListener('submit',e=>{
+      e.preventDefault();
+      const data = new FormData(e.target);
+      alert('Thanks '+data.get('name')+" — I'll get back to you! (This demo doesn't actually send email)");
+      e.target.reset();
+    });
+
+    // resume download (demo)
+    // document.getElementById('downloadResume').addEventListener('click',()=>{
+    //   const txt = 'Mk Pixels Art — Resume\n\nExperience: Senior Visual Designer (4 yrs)\nSkills: Branding, Motion, Illustration, UI/UX';
+    //   const blob = new Blob([txt],{type:'text/plain'});
+    //   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = ''; a.click();
+    // });
+
+    // small flourish for hire button
+    document.getElementById('hireBtn').addEventListener('click',()=>{
+      window.location.hash = '#contact';
+      document.getElementById('contactForm').querySelector('[name="name"]').focus();
+    });
+
+    // accessibility: focus outlines when keyboard used
+    (function(){
+      let mouse = false;
+      window.addEventListener('mousedown',()=>mouse=true);
+      window.addEventListener('keydown',e=>{ if(e.key==='Tab') mouse=false; document.body.classList.toggle('kbd-focus',!mouse) });
+    })();
+  </script>
+</body>
+</html>
